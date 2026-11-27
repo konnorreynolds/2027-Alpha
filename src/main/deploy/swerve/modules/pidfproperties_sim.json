@@ -1,0 +1,13 @@
+{
+  "$schema": "https://config.yagsl.com/schemas/pidfproperties.json",
+  "drive": {
+    "p": 6,
+    "i": 0,
+    "d": 0
+  },
+  "angle": {
+    "p": 15,
+    "i": 0,
+    "d": 0
+  }
+}
