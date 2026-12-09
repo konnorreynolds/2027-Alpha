@@ -82,27 +82,6 @@ public final class Constants {
     }
 
     /**
-     * Agitator Mechanism Constants <br>
-     * A Brushed 775VexPro with SparkMax.
-     */
-    public static final class AgitatorConstants {
-        /// Telemetry Name to use, includes name.
-        public static final String TELEMETRY_NAME = "Agitator";
-        /// SystemCore CAN port to use.
-        public static final CANPort CAN_PORT = CANPort.CAN_D0;
-        /// The motor's CAN ID.
-        public static final int CAN_ID = 61;
-        /// Whether to apply brake when idling.
-        public static final MotorMode IDLE_MODE = MotorMode.BRAKE;
-        /// Whether to invert the motor's rotation.
-        public static final boolean IS_INVERTED = true;
-        /// The gearing between the motor and mechanism.
-        public static final MechanismGearing GEARING = new MechanismGearing(GearBox.fromReductionStages(3));
-        /// Max current the motor can draw.
-        public static final Current CURRENT_LIMIT = Amps.of(30);
-    }
-
-    /**
      * Intake Mechanism Constants <br>
      * A NEO with SparkMax.
      */

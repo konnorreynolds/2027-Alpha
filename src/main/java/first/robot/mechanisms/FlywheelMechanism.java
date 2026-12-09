@@ -86,7 +86,7 @@ public class FlywheelMechanism implements Mechanism {
     /// Various control constants like setpoints.
     public static final class ControlConstants {
       /// How accurate the velocity should be to the setpoint before it's considered accurate enough to continue.
-      AngularVelocity VELOCITY_TOLERANCE = RotationsPerSecond.of(10);
+      public static final AngularVelocity VELOCITY_TOLERANCE = RotationsPerSecond.of(10);
 
       /// FlyWheelSetpoint enum for easy flywheel velocity handling.
       public enum FlyWheelSetpoint {
