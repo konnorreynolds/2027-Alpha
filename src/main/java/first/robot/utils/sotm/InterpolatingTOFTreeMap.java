@@ -3,16 +3,17 @@
 
 package first.robot.utils.sotm;
 
-import static org.wpilib.units.Units.Milliseconds;
-import static org.wpilib.units.Units.RotationsPerSecond;
-
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.interpolation.InterpolatingDoubleTreeMap;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.units.measure.Distance;
 import org.wpilib.units.measure.Time;
+
 import java.util.List;
+
+import static org.wpilib.units.Units.Milliseconds;
+import static org.wpilib.units.Units.RotationsPerSecond;
 
 public class InterpolatingTOFTreeMap {
   public Time latencyCompensation = Milliseconds.of(150);

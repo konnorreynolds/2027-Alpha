@@ -34,10 +34,11 @@ import yams.core.motorcontrollers.local.SparkWrapper;
 
 import java.util.function.Supplier;
 
-import static first.robot.Constants.GLOBAL_VERBOSITY;
-import static first.robot.Constants.IDEAL_VOLTAGE;
+import static first.robot.GlobalConstants.GLOBAL_VERBOSITY;
+import static first.robot.GlobalConstants.IDEAL_VOLTAGE;
 import static first.robot.mechanisms.HoodMechanism.Constants.*;
-import static first.robot.mechanisms.HoodMechanism.Constants.ControlConstants.*;
+import static first.robot.mechanisms.HoodMechanism.Constants.ControlConstants.HoodSetpoint;
+import static first.robot.mechanisms.HoodMechanism.Constants.ControlConstants.POWERED_IDLE;
 import static first.robot.mechanisms.HoodMechanism.Constants.PhysicalProperties.*;
 import static first.robot.mechanisms.HoodMechanism.Constants.Tuning.*;
 import static first.robot.mechanisms.HoodMechanism.Constants.Tuning.MotionProfiling.*;
@@ -88,6 +89,8 @@ public class HoodMechanism implements Mechanism {
     public static final class ControlConstants {
       /// How close the hood should be to the hoodSetpoint before it's considered accurate enough to continue.
       public static final Angle ANGLE_TOLERANCE = Degrees.of(2);
+      /// Whether to power the mechanism when idling. Used when it should idle at HoodSetpoint.IDLE instead of stopping the motor.
+      public static final boolean POWERED_IDLE = true;
 
       /// HoodSetpoint enum for easy angle handling.
       public enum HoodSetpoint {
@@ -330,13 +333,17 @@ public class HoodMechanism implements Mechanism {
     }
 
     /**
-     * {@link Command} that moves the hood to return to the IDLE_ANGLE.
-     * Typically used when the hood does not have a goal.
+     * {@link Command} that moves the hood to return to the IDLE_ANGLE
+     * <p> or calls stopHood() depending on POWERED_IDLE constant.
+     * <p>
+     * Typically called when the hood does not have a goal.
      *
      * @return a {@link Command} to idle the hood.
      */
     public Command idleHood() {
-      return getHood().run(HoodSetpoint.IDLE.getAngle());
+      return POWERED_IDLE
+              ? getHood().run(HoodSetpoint.IDLE.getAngle())
+              : stopHood();
     }
 
     /**

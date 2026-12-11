@@ -32,11 +32,11 @@ import yams.core.motorcontrollers.enums.ControlMode;
 import yams.core.motorcontrollers.enums.MotorMode;
 import yams.core.motorcontrollers.local.SparkWrapper;
 
-
-import static first.robot.Constants.GLOBAL_VERBOSITY;
-import static first.robot.Constants.IDEAL_VOLTAGE;
+import static first.robot.GlobalConstants.GLOBAL_VERBOSITY;
+import static first.robot.GlobalConstants.IDEAL_VOLTAGE;
 import static first.robot.mechanisms.RackMechanism.Constants.*;
-import static first.robot.mechanisms.RackMechanism.Constants.ControlConstants.*;
+import static first.robot.mechanisms.RackMechanism.Constants.ControlConstants.MAX_FAUX_EXTENSION;
+import static first.robot.mechanisms.RackMechanism.Constants.ControlConstants.RackSetpoint;
 import static first.robot.mechanisms.RackMechanism.Constants.PhysicalProperties.*;
 import static first.robot.mechanisms.RackMechanism.Constants.Tuning.*;
 import static first.robot.mechanisms.RackMechanism.Constants.Tuning.MotionProfiling.*;
@@ -90,9 +90,10 @@ public class RackMechanism implements Mechanism {
       /// Ratios weren't calculated properly, instead 1.829in commanded results in 1in real movement.
       /// SENSOR_DIST / REAL_DIST = MAX_FAUX_EXTENSION
       public static final double MAX_FAUX_EXTENSION = 1.829;
-
       /// How close the rack should be to the rackSetpoint before it's considered accurate enough to continue.
       Distance DISTANCE_TOLERANCE = Inches.of(0.5);
+      /// Whether to power the mechanism when idling. Used when it should idle at RackSetpoint.IDLE instead of stopping the motor.
+      public static final boolean POWERED_IDLE = false;
 
       /// RackSetpoint enum for easy rack velocity handling.
       public enum RackSetpoint {
@@ -309,6 +310,20 @@ public class RackMechanism implements Mechanism {
      */
     public Command stopRack() {
       return getRack().setVoltage(Volts.of(0));
+    }
+
+    /**
+     * {@link Command} that moves the rack to return to the RETRACTED setpoint.
+     * <p> or calls stopRack() depending on POWERED_IDLE constant.
+     * <p>
+     * Typically used when the rack does not have a goal.
+     *
+     * @return a {@link Command} to idle the rack.
+     */
+    public Command idleIntake() {
+      return IntakeMechanism.Constants.ControlConstants.POWERED_IDLE
+              ? getRack().run(RackSetpoint.RETRACTED.getDistance())
+              : stopRack();
     }
 
     /**

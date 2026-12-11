@@ -3,14 +3,14 @@
 
 package first.robot.utils.sotm;
 
-import static org.wpilib.units.Units.RPM;
-import static org.wpilib.units.Units.Seconds;
-
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.units.measure.Time;
+
+import static org.wpilib.units.Units.RPM;
+import static org.wpilib.units.Units.Seconds;
 
 /**
  * Linear velocity vector of the robot.

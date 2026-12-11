@@ -1,7 +1,5 @@
 package first.robot.mechanisms;
 
-import java.io.File;
-
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.math.geometry.Pose2d;
@@ -18,8 +16,12 @@ import yams.commands3.swerve.SwerveInputStream;
 import yams.commands3.telemetry.SwerveInputStreamTelemetry;
 import yams.core.telemetry.SwerveDriveTelemetryConfig;
 
-import static first.robot.Constants.*;
-import static first.robot.Constants.SwerveConstants.*;
+import java.io.File;
+
+import static first.robot.GlobalConstants.GLOBAL_VERBOSITY;
+import static first.robot.GlobalConstants.SwerveConstants;
+import static first.robot.GlobalConstants.SwerveConstants.DRIVE_TO_POSE_PID;
+import static first.robot.GlobalConstants.SwerveConstants.TELEMETRY_NAME;
 import static org.wpilib.units.Units.Inches;
 
 /**
@@ -54,9 +56,9 @@ public class SwerveMechanism implements Mechanism
             .withTelemetry(TELEMETRY_NAME, new SwerveDriveTelemetryConfig(GLOBAL_VERBOSITY));
             //.withGyro(this::getNAVXRotation3d); // Custom NAVX2 IMU for 2027 "_"
 
-    SwerveParser.parse(new File(Filesystem.getDeployDirectory(), "swerve")); // Parse the config from deploy folder.
-    drive = SwerveParser.createSwerveDrive(cfg);
-    // Use SwerveParser.createSwerveDriveDevices(cfg) instead to also get the raw vendor devices (motor controllers, encoders, and the gyro) YAGSL created.
+     // Parse the config from deploy folder with the config.
+    drive = SwerveParser.createSwerveDrive(new File(Filesystem.getDeployDirectory(), "swerve"), cfg);
+    // Use SwerveParser.createSwerveDriveDevices(file, cfg) instead to also get the raw vendor devices (motor controllers, encoders, and the gyro) YAGSL created.
   }
 
 //  /**

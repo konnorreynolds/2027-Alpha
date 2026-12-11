@@ -4,7 +4,7 @@ import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
 import com.revrobotics.sim.SparkMaxSim;
 import com.revrobotics.spark.SparkMax;
-import com.revrobotics.spark.config.SparkBaseConfig.*;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import first.robot.Robot;
 import org.wpilib.command3.Command;
@@ -15,12 +15,14 @@ import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
 import org.wpilib.math.util.Units;
-import org.wpilib.networktables.*;
 import org.wpilib.simulation.BatterySim;
 import org.wpilib.simulation.DCMotorSim;
 import org.wpilib.simulation.RoboRioSim;
 import org.wpilib.telemetry.Telemetry;
-import org.wpilib.units.measure.*;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.MomentOfInertia;
+import org.wpilib.units.measure.Temperature;
+import org.wpilib.units.measure.Voltage;
 import yams.core.gearing.MechanismGearing;
 import yams.core.motorcontrollers.enums.MotorMode;
 import yams.core.telemetry.enums.TelemetryVerbosity;
@@ -267,6 +269,12 @@ public class BrushedSpark {
             this.dcSim = Optional.of(new DCMotorSim(Models.singleJointedArmFromPhysicalConstants(
                     dcMotor, moi.in(KilogramSquareMeters), getGearing().getMechanismToRotorRatio()),
                     dcMotor, 0.01, 0.01));
+            return this;
+        }
+
+        public Config withDCSim(DCMotor dcMotor, DCMotorSim dcSim) {
+            this.dcMotor = Optional.of(dcMotor);
+            this.dcSim = Optional.of(dcSim);
             return this;
         }
 

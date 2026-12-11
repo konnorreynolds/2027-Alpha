@@ -33,18 +33,18 @@ import yams.core.motorcontrollers.local.SparkWrapper;
 
 import java.util.function.Supplier;
 
-import static first.robot.Constants.GLOBAL_VERBOSITY;
-import static first.robot.Constants.IDEAL_VOLTAGE;
-import static first.robot.mechanisms.FlywheelMechanism.Constants.*;
-import static first.robot.mechanisms.FlywheelMechanism.Constants.ControlConstants.*;
-import static first.robot.mechanisms.FlywheelMechanism.Constants.PhysicalProperties.*;
-import static first.robot.mechanisms.FlywheelMechanism.Constants.Tuning.*;
-import static first.robot.mechanisms.FlywheelMechanism.Constants.Tuning.MotionProfiling.*;
+import static first.robot.GlobalConstants.GLOBAL_VERBOSITY;
+import static first.robot.GlobalConstants.IDEAL_VOLTAGE;
+import static first.robot.mechanisms.FlyWheelMechanism.Constants.*;
+import static first.robot.mechanisms.FlyWheelMechanism.Constants.ControlConstants.*;
+import static first.robot.mechanisms.FlyWheelMechanism.Constants.PhysicalProperties.*;
+import static first.robot.mechanisms.FlyWheelMechanism.Constants.Tuning.*;
+import static first.robot.mechanisms.FlyWheelMechanism.Constants.Tuning.MotionProfiling.*;
 import static org.wpilib.units.Units.*;
 
 // Inner Classes Formatted as shown below
 //
-// Flywheel Mechanism
+// FlyWheel Mechanism
 //   ├── Constants (Main Variables like CAN ID)
 //          ├── ControlConstants (FlyWheelSetpoints)
 //          ├── PhysicalProperties (Diameter, Weight)
@@ -54,13 +54,13 @@ import static org.wpilib.units.Units.*;
 //   └── YAMS Constructor (The mechanism class using YAMS)
 
 /**
- * Flywheel Mechanism made using a YAMS {@link FlyWheel} mechanism. <p>
+ * FlyWheel Mechanism made using a YAMS {@link FlyWheel} mechanism. <p>
  * Inner static classes hold everything.
  */
 @SuppressWarnings("UnusedReturnValue")
-public class FlywheelMechanism implements Mechanism {
+public class FlyWheelMechanism implements Mechanism {
   /**
-   * Flywheel Mechanism Constants <br>
+   * FlyWheel Mechanism Constants <br>
    * A NEO with SparkMax.
    */
   public static final class Constants {
@@ -87,6 +87,8 @@ public class FlywheelMechanism implements Mechanism {
     public static final class ControlConstants {
       /// How accurate the velocity should be to the setpoint before it's considered accurate enough to continue.
       public static final AngularVelocity VELOCITY_TOLERANCE = RotationsPerSecond.of(10);
+      /// Whether to power the mechanism when idling. Used when it should idle at FlyWheelSetpoint.IDLE instead of stopping the motor.
+      public static final boolean POWERED_IDLE = false;
 
       /// FlyWheelSetpoint enum for easy flywheel velocity handling.
       public enum FlyWheelSetpoint {
@@ -127,17 +129,14 @@ public class FlywheelMechanism implements Mechanism {
     public static final class PhysicalProperties {
       /// Weight of the flywheel mechanism parts that spin.
       public static final Mass FLYWHEEL_MASS = Pounds.of(2);
-      /// Flywheel Diameter, used in calculations and in sim.
+      /// FlyWheel Diameter, used in calculations and in sim.
       public static final Distance FLYWHEEL_DIAMETER = Inches.of(8);
-      /// A soft limit so we don't spin up past reasonable limits.
-      public static final AngularVelocity SOFT_LIMIT_REVERSE = RotationsPerSecond.of(0);
-      public static final AngularVelocity SOFT_LIMIT_FORWARD = RotationsPerSecond.of(100);
       // Sim Constants \\
       /// Max robot height for visualization.
       public static final Distance MAX_ROBOT_HEIGHT = Inches.of(22);
       /// Max robot width for visualization.
       public static final Distance MAX_ROBOT_WIDTH = Inches.of(29);
-      /// Flywheel position for visualization.
+      /// FlyWheel position for visualization.
       public static final Translation3d FLYWHEEL_POSITION = new Translation3d(
               Inches.of(-1.5).in(Meters),  // X-axis left positive relative to the robot center, Same as pose2d.
               Inches.of(-.5).in(Meters),   // Y-axis front positive relative to the robot center, Same as pose2d.
@@ -208,11 +207,11 @@ public class FlywheelMechanism implements Mechanism {
     }
   }
 
-  /// Flywheel Mechanism Bindings.
+  /// FlyWheel Mechanism Bindings.
   public static final class Bindings {
     /// The Main {@link Robot} class used to access all public subclasses.
     private final Robot robot;
-    /// The Flywheel Commands used to create bindings.
+    /// The FlyWheel Commands used to create bindings.
     public final Commands commands;
 
     /**
@@ -233,8 +232,8 @@ public class FlywheelMechanism implements Mechanism {
      * Small shortcut method to get the flywheel in less text.
      * @return the YAMS {@link FlyWheel} being used as the flywheel.
      */
-    private FlyWheel getFlywheel() {
-      return robot.flywheel.getFlywheel();
+    private FlyWheel getFlyWheel() {
+      return robot.flywheel.getFlyWheel();
     }
 
     /**
@@ -247,27 +246,27 @@ public class FlywheelMechanism implements Mechanism {
     public Bindings setVelocity(FlyWheelSetpoint setpoint, Trigger binding) {
       binding
               .whileTrue(commands.setVelocity(setpoint))
-              .onFalse(commands.stopFlywheel());
+              .onFalse(commands.stopFlyWheel());
       return this;
     }
   }
 
-  /// Flywheel Mechanism {@link Command}s used in binding Controls.
+  /// FlyWheel Mechanism {@link Command}s used in binding Controls.
   public static final class Commands {
-    private final FlywheelMechanism flywheelMechanism;
+    private final FlyWheelMechanism flywheelMechanism;
 
     /**
      * Commands constructor, each call reconstructs a new instance.
      * <p>
      * Typically used later like:
      * <pre>{@code
-     *  private final Flywheel.Commands flywheelCommands = new Flywheel.Commands(robot.flywheel);
+     *  private final FlyWheel.Commands flywheelCommands = new FlyWheel.Commands(robot.flywheel);
      * }</pre>
      * <p>
      *
-     * @param flywheelMechanism the Main {@link FlywheelMechanism} class to register with.
+     * @param flywheelMechanism the Main {@link FlyWheelMechanism} class to register with.
      */
-    public Commands(FlywheelMechanism flywheelMechanism) {
+    public Commands(FlyWheelMechanism flywheelMechanism) {
       this.flywheelMechanism = flywheelMechanism;
     }
 
@@ -275,8 +274,8 @@ public class FlywheelMechanism implements Mechanism {
      * Small shortcut method to get the flywheel in less text.
      * @return the YAMS {@link FlyWheel} being used as the flywheel.
      */
-    private FlyWheel getFlywheel() {
-      return flywheelMechanism.getFlywheel();
+    private FlyWheel getFlyWheel() {
+      return flywheelMechanism.getFlyWheel();
     }
 
     /**
@@ -284,18 +283,23 @@ public class FlywheelMechanism implements Mechanism {
      *
      * @return a {@link Command} to stop the flywheel.
      */
-    public Command stopFlywheel() {
-      return getFlywheel().setVoltage(Volts.of(0));
+    public Command stopFlyWheel() {
+      return getFlyWheel().setVoltage(Volts.of(0));
     }
 
     /**
      * {@link Command} that spins the flywheel to the IDLE speed, typically 0.
+     * <p> or calls stopFlyWheel() depending on POWERED_IDLE constant.
+     * <p>
+     * 
      * Typically used when the flywheel does not have a goal.
      *
      * @return a {@link Command} to idle the flywheel.
      */
-    public Command idleFlywheel() {
-      return getFlywheel().run(FlyWheelSetpoint.IDLE.getVelocity());
+    public Command idleFlyWheel() {
+      return POWERED_IDLE
+              ? getFlyWheel().run(FlyWheelSetpoint.IDLE.getVelocity())
+              : stopFlyWheel();
     }
 
     /**
@@ -305,7 +309,7 @@ public class FlywheelMechanism implements Mechanism {
      * @return a {@link Command} that spins the flywheel to the given velocity.
      */
     public Command setVelocity(AngularVelocity velocity) {
-      return getFlywheel().run(velocity);
+      return getFlyWheel().run(velocity);
     }
 
     /**
@@ -315,7 +319,7 @@ public class FlywheelMechanism implements Mechanism {
      * @return a {@link Command} that spins the flywheel to the given velocity.
      */
     public Command setVelocity(FlyWheelSetpoint setpoint) {
-      return getFlywheel().run(setpoint.getVelocity());
+      return getFlyWheel().run(setpoint.getVelocity());
     }
 
     /**
@@ -325,18 +329,18 @@ public class FlywheelMechanism implements Mechanism {
      * @return a {@link Command} that spins the flywheel to a constantly changing given velocity supplier.
      */
     public Command followVelocity(Supplier<AngularVelocity> velocityToFollow) {
-      return getFlywheel().run(velocityToFollow);
+      return getFlyWheel().run(velocityToFollow);
     }
   }
 
-  /// Final YAMS Flywheel Mechanism to use as the flywheel.
+  /// Final YAMS FlyWheel Mechanism to use as the flywheel.
   private final FlyWheel flywheel;
 
   /**
-   * Flywheel Mechanism made using a YAMS {@link FlyWheel} mechanism. <p>
+   * FlyWheel Mechanism made using a YAMS {@link FlyWheel} mechanism. <p>
    * Inner static classes hold everything.
    */
-  public FlywheelMechanism() {
+  public FlyWheelMechanism() {
     // Create a vendor specific SparkMax object with our motor constants.
     SparkMax spark = new SparkMax(CAN_PORT, CAN_ID, SparkLowLevel.MotorType.kBrushless);
     // Apply the SMC config from Constants
@@ -424,16 +428,36 @@ public class FlywheelMechanism implements Mechanism {
   }
 
   /**
-   * Gets the YAMS {@link FlyWheel} object used for the Flywheel.
+   * Gets the YAMS {@link FlyWheel} object used for the FlyWheel.
    *
-   * @return the Flywheel's {@link FlyWheel}.
+   * @return the FlyWheel's {@link FlyWheel}.
    */
-  public FlyWheel getFlywheel() {
+  public FlyWheel getFlyWheel() {
     return flywheel;
   }
 
   /**
-   * Gets the 3D Pose used to visualize the Mech3d Flywheel.
+   * Checks whether the flywheel is within tolerance of the given goal.
+   *
+   * @param goal the {@link AngularVelocity} goal of the flywheel.
+   * @return whether the flywheel is ready.
+   */
+  public boolean isReady(AngularVelocity goal) {
+    return flywheel.isNear(goal, VELOCITY_TOLERANCE);
+  }
+
+  /**
+   * Checks whether the flywheel is within tolerance of the given goal.
+   *
+   * @param goal the {@link FlyWheelSetpoint} goal of the flywheel.
+   * @return whether the flywheel is ready.
+   */
+  public boolean isReady(FlyWheelSetpoint goal) {
+    return flywheel.isNear(goal.getVelocity(), VELOCITY_TOLERANCE);
+  }
+
+  /**
+   * Gets the 3D Pose used to visualize the Mech3d FlyWheel.
    *
    * @return the flywheel's {@link Pose3d} for visualization.
    */

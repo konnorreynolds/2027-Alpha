@@ -9,15 +9,14 @@
 /*----------------------------------------------------------------------------*/
 package com.studica.frc;
 
-import org.wpilib.system.Timer;
 import com.studica.frc.navx.AHRSProtocol;
 import com.studica.frc.navx.AHRSProtocol.AHRSPosUpdate;
-import com.studica.frc.navx.IMUProtocol.GyroUpdate;
 import com.studica.frc.navx.IMUProtocol;
-
+import com.studica.frc.navx.IMUProtocol.GyroUpdate;
 import org.wpilib.hardware.hal.SimBoolean;
 import org.wpilib.hardware.hal.SimDevice;
 import org.wpilib.hardware.hal.SimDouble;
+import org.wpilib.system.Timer;
 
 class SimIO implements IIOProvider {  
     
