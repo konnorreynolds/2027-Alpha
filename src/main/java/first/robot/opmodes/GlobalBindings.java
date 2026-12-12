@@ -8,9 +8,6 @@ import first.robot.mechanisms.IndexerMechanism.Constants.ControlConstants.Indexe
 import first.robot.mechanisms.IntakeMechanism.Constants.ControlConstants.IntakeSetpoint;
 import first.robot.mechanisms.KickerMechanism.Constants.ControlConstants.KickerSetpoint;
 import org.wpilib.command3.Trigger;
-import org.wpilib.command3.button.CommandXboxController;
-import yams.commands3.swerve.SwerveInputStream;
-import yams.core.telemetry.enums.TelemetryVerbosity;
 
 /**
  * Global Control presets used in OpModes for easy control mapping.
@@ -24,14 +21,12 @@ public final class GlobalBindings {
     public final IntakeMechanism.Bindings intake;
     public final KickerMechanism.Bindings kicker;
     public final RackMechanism.Bindings rack;
-    //public final SwerveMechanism.Bindings swerve;
+    public final SwerveMechanism.Bindings swerve;
 
     public final Idle idle;
     public final Simulation sim;
     public final FuelControl fuelControl;
     public final Scoring scoring;
-    public final Driving swerve;
-
 
     /**
      * Bindings constructor, each call reconstructs a new instance.
@@ -56,12 +51,12 @@ public final class GlobalBindings {
         this.intake = new IntakeMechanism.Bindings(robot);
         this.kicker = new KickerMechanism.Bindings(robot);
         this.rack = new RackMechanism.Bindings(robot);
+        this.swerve = new SwerveMechanism.Bindings(robot);
 
         this.idle = new Idle(this);
         this.sim = new Simulation(this);
         this.fuelControl = new FuelControl(this);
         this.scoring = new Scoring(this);
-        this.swerve = new Driving(this);
     }
 
     /// Idle controls, used to manage default command setups.
@@ -174,97 +169,6 @@ public final class GlobalBindings {
             flywheel.setVelocity(FlyWheelSetpoint.LOW, button);
             hood.setHood(HoodSetpoint.LOW, button);
             bindings.fuelControl.index(button.and(() -> robot.flywheel.isReady(FlyWheelSetpoint.LOW)));
-        }
-    }
-
-    /// Controls for handling Drive controls.
-    public final class Driving {
-        /// The parent GlobalBindings class.
-        private final GlobalBindings bindings;
-        private Driving(GlobalBindings bindings) {
-            this.bindings = bindings;
-        }
-
-        /**
-         * Maps Basic Xbox driver controls to the given controller.
-         * <p>
-         * Left Stick - Translation <br>
-         * Right Stick X - Rotation <br>
-         * Start - Toggle Centricity <br>
-         * Left Bumper - Slow Speed <br>
-         * Right Bumper - Boost Speed <br>
-         *
-         * @param controller The Xbox Controller to map to.
-         * @param normalTranslation default translation speed scalar. [0, 1]
-         * @param normalRotation default rotation speed scalar. [0, 1]
-         * @param slowTranslation  slow translation speed scalar. [0, 1]
-         * @param slowRotation slow rotation speed scalar. [0, 1]
-         * @param boostTranslation boost translation speed scalar. [0, 1]
-         * @param boostRotation boost rotation speed scalar. [0, 1]
-         */
-        public void fullXboxDrive(CommandXboxController controller,
-                                         double normalTranslation, double normalRotation,
-                                         double slowTranslation, double slowRotation,
-                                         double boostTranslation, double boostRotation) {
-            basicXboxDrive(controller, normalTranslation, normalRotation);
-            // When start is pressed toggle centricity
-            controller.menu().onTrue(robot.drive.toggleCentricity());
-            // When left bumper is held slow speed scaling, resetting when released.
-            changeSpeed(controller.leftBumper(), normalTranslation, normalRotation, slowTranslation, slowRotation);
-            // When right bumper is held boost speed scaling, resetting when released.
-            changeSpeed(controller.rightBumper(), normalTranslation, normalRotation, boostTranslation, boostRotation);
-        }
-
-        /**
-         * Maps Full Xbox driver controls to the given controller.
-         * <p>
-         * Left Stick - Translation <br>
-         * Right Stick X - Rotation <br>
-         * Start - Toggle Centricity <br>
-         * Left Bumper - Slow Speed <br>
-         * Right Bumper - Boost Speed <br>
-         *
-         * @param controller The Xbox Controller to map to.
-         */
-        public void fullXboxDrive(CommandXboxController controller) {
-            fullXboxDrive(controller, 0.8, 1, 0.5, 0.8, 1, 1);
-        }
-
-        /**
-         * Maps Just Xbox driver controls to the given controller.
-         * <p>
-         * Left Stick - Translation <br>
-         * Right Stick X - Rotation <br>
-         *
-         * @param controller The Xbox Controller to map to.
-         * @param translationSpeed translation speed scalar. [0, 1]
-         * @param rotationSpeed rotation speed scalar. [0, 1]
-         */
-        public void basicXboxDrive(CommandXboxController controller, double translationSpeed, double rotationSpeed) {
-            robot.drive.setInputStream(new SwerveInputStream(
-                    robot.drive.getDrive(),
-                    () -> -controller.getLeftY(),
-                    () -> -controller.getLeftX(),
-                    () -> -controller.getRightX())
-                    .withDeadband(0.05)
-                    .withTelemetry("Basic Xbox Drive", TelemetryVerbosity.HIGH));
-            // Set Normal speed input scaling.
-            robot.drive.getInputStream().setOmegaAxisScale(translationSpeed);
-            robot.drive.getInputStream().setTranslationAxisScale(rotationSpeed);
-        }
-
-        /**
-         * Changes the robot drive speed while the given button is held, returning to the given scalar when done.
-         *
-         * @param button The button {@link Trigger} to map to.
-         * @param normalTranslation translation speed scalar to go back to. [0, 1]
-         * @param normalRotation rotation speed scalar to go back to. [0, 1]
-         * @param newTranslation new translation speed scalar. [0, 1]
-         * @param newRotation new rotation speed scalar. [0, 1]
-         */
-        public void changeSpeed(Trigger button, double normalTranslation, double normalRotation, double newTranslation, double newRotation) {
-            button.whileTrue(robot.drive.scaleSpeed(newTranslation, newRotation))
-                    .onFalse(robot.drive.scaleSpeed(normalTranslation, normalRotation));
         }
     }
 }

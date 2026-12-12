@@ -1,9 +1,6 @@
 package first.robot.opmodes.utility;
 
 import first.robot.Robot;
-import first.robot.mechanisms.FlyWheelMechanism.Constants.ControlConstants.FlyWheelSetpoint;
-import first.robot.mechanisms.HoodMechanism.Constants.ControlConstants.HoodSetpoint;
-import first.robot.mechanisms.RackMechanism.Constants.ControlConstants.RackSetpoint;
 import first.robot.opmodes.GlobalBindings;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.opmode.OpMode;
@@ -19,8 +16,6 @@ public class TestingUtility implements OpMode {
         final CommandXboxController controller = new CommandXboxController(0);
         // Map our default drive
         bindings.swerve.fullXboxDrive(controller);
-        // Set the default drive command to use the InputStream set with .basicXboxDrive().
-        robot.drive.setDefaultCommand(robot.drive.driveInputStream());
 
         bindings.idle.defaultIdle();
 

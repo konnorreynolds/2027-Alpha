@@ -26,7 +26,7 @@ public class Robot extends OpModeRobot {
   public final IntakeMechanism intake = new IntakeMechanism();
   public final KickerMechanism kicker = new KickerMechanism();
   public final RackMechanism rack = new RackMechanism();
-  public final SwerveMechanism drive = new SwerveMechanism();
+  public final SwerveMechanism swerve = new SwerveMechanism();
 
   /// WPILib Scheduler, handles all command scheduling.
   private final Scheduler scheduler = Scheduler.getDefault();
@@ -48,7 +48,7 @@ public class Robot extends OpModeRobot {
     intake.periodic();
     kicker.periodic();
     rack.periodic();
-    drive.periodic();
+    swerve.periodic();
     // Simulation Periodic
     if (RobotBase.isSimulation()) {
       flywheel.simulationPeriodic();
@@ -57,7 +57,7 @@ public class Robot extends OpModeRobot {
       intake.simulationPeriodic();
       kicker.simulationPeriodic();
       rack.simulationPeriodic();
-      drive.simulationPeriodic();
+      swerve.simulationPeriodic();
     }
     scheduler.run();
   }
